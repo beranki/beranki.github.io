@@ -33,7 +33,7 @@ const tile = id === 'jnj';
 <span class:list={['logo', { bare: !!localFile, tile }]} style={`--size:${size}px`} title={org.name} aria-hidden="true">
   {
     localFile ? (
-      <img src={`/logos/${localFile}`} alt="" width={size} height={size} />
+      <img src={`/logos/${localFile}`} alt="" width={size} height={size} draggable="false" />
     ) : icon ? (
       <svg viewBox="0 0 24 24">
         <path d={icon.path} fill="currentColor" />
@@ -45,6 +45,13 @@ const tile = id === 'jnj';
 </span>
 
 <style>
+  /* logos can't be dragged out into a new tab (the photo still can) */
+  .logo,
+  .logo :global(img),
+  .logo :global(svg) {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
   .logo {
     display: inline-grid;
     place-items: center;
