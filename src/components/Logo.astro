@@ -1,0 +1,86 @@
+---
+// Small monochrome org mark. Resolution order:
+//   1. public/logos/<id>.(svg|png|jpg|webp)  — drop an official logo here to override
+//   2. a Simple Icons glyph, if the org has one
+//   3. a monogram tile
+import fs from 'node:fs';
+import path from 'node:path';
+import { siAutodesk, siDatabricks, siDoordash, siGoogle } from 'simple-icons';
+import { orgs, type OrgId } from '../data/resume';
+
+interface Props {
+  id: OrgId;
+  size?: number;
+}
+const { id, size = 18 } = Astro.props;
+const org = orgs[id];
+
+const ICONS: Partial<Record<OrgId, { path: string }>> = {
+  google: siGoogle,
+  databricks: siDatabricks,
+  doordash: siDoordash,
+  autodesk: siAutodesk,
+};
+
+const localFile = ['svg', 'png', 'jpg', 'webp']
+  .map((ext) => `${id}.${ext}`)
+  .find((f) => fs.existsSync(path.join(process.cwd(), 'public', 'logos', f)));
+const icon = ICONS[id];
+// logos that are themselves a filled tile get softened corners
+const tile = id === 'jnj';
+---
+
+<span class:list={['logo', { bare: !!localFile, tile }]} style={`--size:${size}px`} title={org.name} aria-hidden="true">
+  {
+    localFile ? (
+      <img src={`/logos/${localFile}`} alt="" width={size} height={size} />
+    ) : icon ? (
+      <svg viewBox="0 0 24 24">
+        <path d={icon.path} fill="currentColor" />
+      </svg>
+    ) : (
+      <span class="mono">{org.mono}</span>
+    )
+  }
+</span>
+
+<style>
+  .logo {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--size);
+    height: var(--size);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--bg-soft);
+    color: var(--text);
+    overflow: hidden;
+    vertical-align: -0.2em;
+  }
+  .bare {
+    border: none;
+    background: none;
+    border-radius: 0;
+  }
+  .bare.tile {
+    border-radius: 7px;
+  }
+  svg {
+    width: 64%;
+    height: 64%;
+  }
+  img {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .mono {
+    font-family: var(--mono);
+    font-size: calc(var(--size) * 0.42);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+</style>
